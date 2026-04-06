@@ -29,7 +29,36 @@ ModelImporter:
     animationWrapMode: 0
     extraExposedTransformPaths: []
     extraUserProperties: []
-    clipAnimations: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: mixamo.com
+      takeName: mixamo.com
+      internalID: -203655887218126122
+      firstFrame: 0
+      lastFrame: 250
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
     isReadable: 0
   meshes:
     lODScreenPercentages: []
@@ -308,18 +337,18 @@ ModelImporter:
         length: 0
         modified: 0
     skeleton:
-    - name: tripo_convert_3c6ab6ec-c0b6-41df-bbbf-aa58817630e4(Clone)
+    - name: Sceleton(Clone)
       parentName: 
       position: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: tripo_node_3c6ab6ec
-      parentName: tripo_convert_3c6ab6ec-c0b6-41df-bbbf-aa58817630e4(Clone)
+      parentName: Sceleton(Clone)
       position: {x: -0, y: 0, z: 0}
       rotation: {x: 0.7071068, y: 0, z: -0, w: 0.7071068}
       scale: {x: 1, y: 1, z: 1}
     - name: mixamorig:Hips
-      parentName: tripo_convert_3c6ab6ec-c0b6-41df-bbbf-aa58817630e4(Clone)
+      parentName: Sceleton(Clone)
       position: {x: 0.000078703386, y: 0.35014018, z: -0.01013781}
       rotation: {x: 0.0002550455, y: -0.000009263637, z: -0.0008408778, w: 0.99999964}
       scale: {x: 1, y: 1, z: 1}
