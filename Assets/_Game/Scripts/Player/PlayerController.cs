@@ -11,9 +11,10 @@ public class PlayerController : MonoBehaviour
     [Header("Jump")]
     public float gravity = -9.81f;
     public float jumpForce = 2f;
+    public float fallMultiplier = 2.5f;
 
     [Header("Roll")]
-    public float rollSpeed = 6f;
+    public float rollDistance = 3f; // 🔥 скільки метрів пролітає
     public float rollDuration = 0.5f;
 
     private CharacterController controller;
@@ -21,6 +22,11 @@ public class PlayerController : MonoBehaviour
 
     private float verticalVelocity;
     private bool isRolling = false;
+
+    private Vector3 rollDirection;
+    private Vector3 rollVelocity;
+
+    private bool rollQueued = false;
     private float rollTimer;
 
     void Awake()
@@ -34,6 +40,7 @@ public class PlayerController : MonoBehaviour
         if (isRolling)
         {
             HandleRoll();
+            ApplyGravity();
             return;
         }
 
@@ -41,9 +48,6 @@ public class PlayerController : MonoBehaviour
         HandleActions();
     }
 
-    // =========================
-    // 🚶 MOVEMENT
-    // =========================
     void HandleMovement()
     {
         float h = Input.GetAxisRaw("Horizontal");
@@ -65,66 +69,97 @@ public class PlayerController : MonoBehaviour
 
         controller.Move(move * speed * Time.deltaTime);
 
-        // 🔥 ПОВОРОТ
         if (move.magnitude > 0.1f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(move);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
 
-        // 🦘 ГРАВІТАЦІЯ
-        if (controller.isGrounded && verticalVelocity < 0)
-            verticalVelocity = -2f;
+        ApplyGravity();
 
-        verticalVelocity += gravity * Time.deltaTime;
-        controller.Move(Vector3.up * verticalVelocity * Time.deltaTime);
-
-        // 🎭 АНІМАЦІЯ
         float speedValue = move.magnitude > 0.1f ? (isRunning ? 1f : 0.5f) : 0f;
         anim.SetFloat("Speed", speedValue, 0.1f, Time.deltaTime);
     }
 
-    // =========================
-    // 🎮 ACTIONS
-    // =========================
-    void HandleActions()
+    void ApplyGravity()
     {
-        // 🦘 Jump
-        if (Input.GetKeyDown(KeyCode.Space) && controller.isGrounded)
+        if (controller.isGrounded && verticalVelocity < 0)
+            verticalVelocity = -2f;
+
+        if (!controller.isGrounded)
         {
-            verticalVelocity = Mathf.Sqrt(jumpForce * -2f * gravity);
-            anim.SetTrigger("Jump");
+            if (verticalVelocity < 0)
+                verticalVelocity += gravity * fallMultiplier * Time.deltaTime;
+            else
+                verticalVelocity += gravity * Time.deltaTime;
         }
 
-        // 🌀 Roll
-        if (Input.GetKeyDown(KeyCode.LeftControl) && controller.isGrounded)
+        controller.Move(Vector3.up * verticalVelocity * Time.deltaTime);
+    }
+
+    void HandleActions()
+    {
+        if (Input.GetKeyDown(KeyCode.Space) && controller.isGrounded && !isRolling)
         {
-            StartRoll();
+            verticalVelocity = Mathf.Sqrt(jumpForce * -2f * gravity);
+            anim.Play("Jump", 0, 0f);
+        }
+
+        if (Input.GetKeyDown(KeyCode.LeftControl))
+        {
+            if (isRolling)
+                rollQueued = true;
+            else if (controller.isGrounded)
+                StartRoll();
         }
     }
 
-    // =========================
-    // 🌀 ROLL
-    // =========================
     void StartRoll()
     {
         isRolling = true;
         rollTimer = rollDuration;
+        verticalVelocity = 0f;
 
-        anim.SetTrigger("Roll");
+        float h = Input.GetAxisRaw("Horizontal");
+        float v = Input.GetAxisRaw("Vertical");
+
+        Vector3 camForward = Camera.main.transform.forward;
+        Vector3 camRight = Camera.main.transform.right;
+
+        camForward.y = 0;
+        camRight.y = 0;
+
+        camForward.Normalize();
+        camRight.Normalize();
+
+        Vector3 inputDir = (camForward * v + camRight * h).normalized;
+
+        rollDirection = inputDir.magnitude < 0.1f ? transform.forward : inputDir;
+
+        transform.rotation = Quaternion.LookRotation(rollDirection);
+
+        // 🔥 ГОЛОВНЕ — стабільна швидкість
+        float speed = rollDistance / rollDuration;
+        rollVelocity = rollDirection * speed;
+
+        anim.Play("Roll", 0, 0f);
     }
 
     void HandleRoll()
     {
         rollTimer -= Time.deltaTime;
 
-        // рух вперед під час перекату
-        Vector3 rollMove = transform.forward * rollSpeed;
-        controller.Move(rollMove * Time.deltaTime);
+        controller.Move(rollVelocity * Time.deltaTime);
 
         if (rollTimer <= 0f)
         {
             isRolling = false;
+
+            if (rollQueued && controller.isGrounded)
+            {
+                rollQueued = false;
+                StartRoll();
+            }
         }
     }
 }
